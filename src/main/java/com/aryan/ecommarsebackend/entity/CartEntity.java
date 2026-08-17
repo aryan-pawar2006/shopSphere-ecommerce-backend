@@ -19,7 +19,6 @@ public class CartEntity {
     private Integer id;
     @OneToOne
     @JoinColumn(name = "user_id")
-    @NotBlank(message = "user field cannot be blank!")
     private UserEntity user;
     @NotBlank(message = "their must have some value in inventory date")
     private LocalDateTime createdAt;
@@ -32,6 +31,13 @@ public class CartEntity {
     private List<CartItem> cartItemsList;
 
 
+    public CartEntity(UserEntity user,LocalDateTime createdAt,LocalDateTime updatedAt,List<CartItem> list)
+    {
+        this.user=user;
+        this.createdAt=createdAt;
+        this.UpdatedAt=updatedAt;
+        this.cartItemsList=list;
+    }
     public List<CartItem> getCartItemsList() {
         return cartItemsList;
     }

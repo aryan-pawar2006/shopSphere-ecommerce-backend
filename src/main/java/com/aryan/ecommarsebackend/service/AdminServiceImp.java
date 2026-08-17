@@ -1,11 +1,9 @@
 package com.aryan.ecommarsebackend.service;
 
-import com.aryan.ecommarsebackend.dto.CategoryRequestDTO;
-import com.aryan.ecommarsebackend.dto.CategoryResponseDTO;
-import com.aryan.ecommarsebackend.dto.ProductRequestDTO;
-import com.aryan.ecommarsebackend.dto.ProductResponseDTO;
+import com.aryan.ecommarsebackend.dto.*;
 import com.aryan.ecommarsebackend.entity.CategoryEntity;
 import com.aryan.ecommarsebackend.entity.ProductEntity;
+import com.aryan.ecommarsebackend.entity.UserEntity;
 import com.aryan.ecommarsebackend.repository.CategoryRepo;
 import com.aryan.ecommarsebackend.repository.ProductRepo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +20,6 @@ public class AdminServiceImp implements AdminService{
     ProductRepo productrepo;
     @Autowired
     CategoryRepo categoryrepo;
-
 
 
     @Override
@@ -46,8 +43,8 @@ public class AdminServiceImp implements AdminService{
 
     @Override
     public ResponseEntity<ProductResponseDTO> deleteProduct(Integer id) {
-        ProductEntity product=productrepo.getReferenceById(id);
-        productrepo.deleteById(id);
+        ProductEntity product=productrepo.findById(id)
+                        .orElseThrow(()-> new RuntimeException("product not found"));
         ProductResponseDTO responseDTO=new ProductResponseDTO();
         responseDTO.setId(product.getId());
         responseDTO.setName(product.getName());
@@ -55,6 +52,8 @@ public class AdminServiceImp implements AdminService{
         responseDTO.setCategory(product.getCategory());
         responseDTO.setPrice(product.getPrice());
         responseDTO.setStack(product.getStack());
+
+        productrepo.delete(product);
         return ResponseEntity.ok(responseDTO);
     }
 
@@ -130,31 +129,44 @@ public class AdminServiceImp implements AdminService{
     }
 
     @Override
-    public List<ProductResponseDTO> getAllProduct()
-    {
-        List<ProductEntity> list=productrepo.findAll();
+    public List<ProductResponseDTO> getAllProduct() {
 
-        return list.stream()
-                .map(product -> new ProductResponseDTO(
-                        product.getId(),
-                        product.getName(),
-                        product.getCategory(),
-                        product.getInventoryDate(),
-                        product.getPrice(),
-                        product.getStack()
-                ))
-                .toList();
+        List<ProductEntity> products = productrepo.findAll();
+
+        List<ProductResponseDTO> responseList = new ArrayList<>();
+
+        for (ProductEntity product : products) {
+
+            ProductResponseDTO dto = new ProductResponseDTO();
+
+            dto.setId(product.getId());
+            dto.setName(product.getName());
+            dto.setCategory(product.getCategory());
+            dto.setPrice(product.getPrice());
+            dto.setStack(product.getStack());
+            dto.setInventory_Date(product.getInventoryDate());
+
+            responseList.add(dto);
+        }
+
+        return responseList;
     }
 
     @Override
     public List<CategoryResponseDTO> getAllCategory() {
 
         List<CategoryEntity> list=categoryrepo.findAll();
-        return  list.stream()
-                .map(category->new CategoryResponseDTO(
-                        category.getId(),
-                        category.getName(),category.getDescription()
-                ))
-                .toList();
+        List<CategoryResponseDTO> responseList=new ArrayList<>();
+
+        for (CategoryEntity category:list)
+        {
+            CategoryResponseDTO categoryresponse=new CategoryResponseDTO(
+                    category.getId(),
+                    category.getName(),
+                    category.getDescription()
+            );
+            responseList.add(categoryresponse);
+        }
+        return responseList;
     }
 }

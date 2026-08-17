@@ -1,9 +1,6 @@
 package com.aryan.ecommarsebackend.service;
 
-import com.aryan.ecommarsebackend.dto.CategoryRequestDTO;
-import com.aryan.ecommarsebackend.dto.CategoryResponseDTO;
-import com.aryan.ecommarsebackend.dto.ProductRequestDTO;
-import com.aryan.ecommarsebackend.dto.ProductResponseDTO;
+import com.aryan.ecommarsebackend.dto.*;
 import com.aryan.ecommarsebackend.entity.CategoryEntity;
 import com.aryan.ecommarsebackend.entity.ProductEntity;
 import jdk.jfr.Category;

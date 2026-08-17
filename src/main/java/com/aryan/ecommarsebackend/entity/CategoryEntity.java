@@ -23,6 +23,11 @@ public class CategoryEntity {
         this.name=name;
         this.description=description;
     }
+
+    public CategoryEntity()
+    {
+
+    }
     public Integer getId() {
         return id;
     }

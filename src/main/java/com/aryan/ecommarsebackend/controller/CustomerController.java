@@ -23,10 +23,15 @@ public class CustomerController {
     }
 
 
-    @PostMapping("/add/cartid/{cartId}")
-    public ResponseEntity<ProductResponseDTO> addProductToCart(@Valid  @RequestBody ProductRequestDTO product, @PathVariable Integer cartId)
+    @PostMapping("/addUser")
+    public ResponseEntity<UserResponseDTO> addUser(@RequestBody UserRequestDTO user)
     {
-        return customer.addProductToCart(product,cartId);
+        return customer.addUser(user);
+    }
+    @PostMapping("/add/userId/{userid}")
+    public ResponseEntity<ProductResponseDTO> addProductToCart(@PathVariable Integer userid,@RequestBody ProductRequestDTO productRequestDTO)
+    {
+        return customer.addProductToCart(userid, productRequestDTO);
     }
 
     @DeleteMapping("/delete/cartId/{cartId}/product/{productId}")

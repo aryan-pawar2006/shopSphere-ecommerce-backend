@@ -7,7 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Service
 public class CostumerServiceImp implements CostumerService{
@@ -22,28 +23,74 @@ public class CostumerServiceImp implements CostumerService{
     @Autowired
     UserRepo userRepo;
 
-
     @Override
-    public ResponseEntity<ProductResponseDTO> addProductToCart(ProductRequestDTO product, Integer cartId) {
-        CartEntity cart=cartrepo.getReferenceById(cartId);
+    public ResponseEntity<UserResponseDTO> addUser(UserRequestDTO userRequestDTO) {
+
+        // 1. Create User
+        UserEntity user = new UserEntity();
+
+        user.setName(userRequestDTO.getName());
+        user.setUserName(userRequestDTO.getUserName());
+        user.setLogin(userRequestDTO.isLogin());
+        user.setPassWord(userRequestDTO.getPassWord());
+        user.setRole(userRequestDTO.getRole());
+
+        // 2. Save User first
+        UserEntity savedUser = userRepo.save(user);
+
+        // 3. Create Cart
+        CartEntity cart = new CartEntity();
+
+        // 4. Connect Cart with saved User
+        cart.setUser(savedUser);
+
+        // 5. Save Cart
+        CartEntity savedCart = cartrepo.save(cart);
+
+        // 6. Connect User with Cart
+        savedUser.setCart(savedCart);
+
+        // 7. Save User again
+        userRepo.save(savedUser);
+
+        // 8. Create response
+        UserResponseDTO responseDTO = new UserResponseDTO();
+
+        responseDTO.setId(savedUser.getId());
+        responseDTO.setName(savedUser.getName());
+        responseDTO.setRole(savedUser.getRole());
+        responseDTO.setLogin(savedUser.isLogin());
+        responseDTO.setPassWord(savedUser.getPassword());
+        responseDTO.setCart(savedUser.getCart());
+
+        return ResponseEntity.ok(responseDTO);
+    }
+    @Override
+    public ResponseEntity<ProductResponseDTO> addProductToCart(Integer userId,ProductRequestDTO product) {
+        UserEntity user=userRepo.findById(userId)
+                .orElseThrow(()-> new RuntimeException("user  not  found with id: "+userId));
+        CartEntity userCart=user.getCart();
+
         ProductEntity product1=new ProductEntity();
         product1.setName(product.getName());
         product1.setPrice(product.getPrice());
         product1.setInventoryDate(product.getInventoryDate());
         product1.setCategory(product.getCategory());
         product1.setStack(product.getStack());
-        CartItem cartitem=new CartItem();
+
+        CartItem cartitem =new CartItem();
 
         cartitem.setId(product1.getId());
         cartitem.setProduct(product1);
         cartitem.setPrice(product1.getPrice());
-        cartitem.setCart(cart);
+        cartitem.setCart(userCart);
         cartitem.setQuantity(product1.getStack());
 
-        cart.getCartItemsList().add(cartitem);
+        userCart.getCartItemsList().add(cartitem);
 
         ProductResponseDTO responseDTO=new ProductResponseDTO();
 
+        responseDTO.setId(product1.getId());
         responseDTO.setName(product1.getName());
         responseDTO.setInventory_Date(product1.getInventoryDate());
         responseDTO.setPrice(product1.getPrice());

@@ -22,3 +22,6 @@ public class SecurityConfig {
         return http.build();
     }
 }
+
+
+//this securit config file is totally working in good way:
