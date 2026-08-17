@@ -1,28 +1,39 @@
 package com.aryan.ecommarsebackend.entity;
 
-public class Address {
-    //create field for address:
-    private Integer id;
-    private String user;
-    private String addressLine;
-    private Integer pincode;
-    private String city;
-    private String state;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
-    public Address(Integer id, String user, String addressLine, Integer pincode, String city, String state) {
-        this.id = id;
-        this.user = user;
-        this.addressLine = addressLine;
-        this.pincode = pincode;
-        this.city = city;
-        this.state = state;
+@Entity
+@Table(name = "Address")
+public class AddressEntity {
+    AddressEntity()
+    {
+
     }
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    //create field for address:
+    @NotNull(message = "id cannot be null!")
+    private Integer id;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    @NotBlank(message = "user cannot be blank!")
+    private UserEntity user;
+    @NotBlank(message = "address cannot be blank!")
+    private String addressLine;
+    @NotNull(message = "their must have value to pin code!")
+    private Integer pincode;
+    @NotBlank(message = "city field cannot be blank!")
+    private String city;
+    @NotBlank(message = "state cannot be blank!")
+    private String state;
 
     public Integer getId() {
         return id;
     }
 
-    public String getUser() {
+    public UserEntity getUser() {
         return user;
     }
 
@@ -46,7 +57,7 @@ public class Address {
         this.id = id;
     }
 
-    public void setUser(String user) {
+    public void setUser(UserEntity user) {
         this.user = user;
     }
 

@@ -1,7 +1,7 @@
 package com.aryan.ecommarsebackend.exception;
 
-public class OrederNotFoundException extends RuntimeException{
-    public OrederNotFoundException(String message)
+public class OrderNotFoundException extends RuntimeException{
+    public OrderNotFoundException(String message)
     {
         super(message);
     }

@@ -1,4 +1,8 @@
 package com.aryan.ecommarsebackend.exception;
 
-public class CartNotFoundException {
+public class CartNotFoundException extends RuntimeException{
+    public CartNotFoundException(String message)
+    {
+        super(message);
+    }
 }
