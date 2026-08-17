@@ -8,6 +8,7 @@ import com.aryan.ecommarsebackend.entity.CategoryEntity;
 import com.aryan.ecommarsebackend.entity.ProductEntity;
 import com.aryan.ecommarsebackend.service.AdminService;
 import com.aryan.ecommarsebackend.service.AdminServiceImp;
+import jakarta.validation.Valid;
 import jdk.jfr.Category;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -28,20 +29,28 @@ public class AdminController {
 
     }
 
-    @Autowired
-    private AdminServiceImp admin;//dependancy
+
+    private AdminService admin;
+
+    public AdminController(AdminService admin)
+    {
+        this.admin=admin;
+    }
+
+
     @PostMapping("/add")
-    public ResponseEntity<ProductResponseDTO> addProduct(@RequestBody ProductRequestDTO product)
+    public ResponseEntity<ProductResponseDTO> addProduct(@Valid @RequestBody ProductRequestDTO product)
     {
        return admin.addProduct(product);
     }
+
     @DeleteMapping("/delete/{productId}")
     public ResponseEntity<ProductResponseDTO> deleteProduct(@PathVariable Integer productId)
     {
         return admin.deleteProduct(productId);
     }
-    @PutMapping("/update/proId/{productId}/product/{product}")
-    public ResponseEntity<ProductResponseDTO> updateProduct(@PathVariable  Integer productId, @PathVariable  ProductRequestDTO product)
+    @PutMapping("/update/proId/{productId}")
+    public ResponseEntity<ProductResponseDTO> updateProduct(@PathVariable  Integer productId,@Valid @RequestBody  ProductRequestDTO product)
     {
         return admin.updateProduct(productId,product);
     }
@@ -51,7 +60,7 @@ public class AdminController {
         return admin.updateStack(productId,newStack);
     }
     @PostMapping("/addCategory")
-    public ResponseEntity<CategoryResponseDTO> addCategory(@RequestBody CategoryRequestDTO category)
+    public ResponseEntity<CategoryResponseDTO> addCategory(@Valid @RequestBody CategoryRequestDTO category)
     {
         return admin.addCategory(category);
     }
@@ -69,12 +78,12 @@ public class AdminController {
     public ResponseEntity<List<ProductResponseDTO>> getAllProduct()
     {
         List<ProductResponseDTO> list=admin.getAllProduct();
-        return ResponseEntity.of(Optional.ofNullable(list));
+        return ResponseEntity.ok(list);
     }
     @GetMapping("/getAllCategory")
-    public ResponseEntity getAllCategory()
+    public ResponseEntity<List<CategoryResponseDTO>> getAllCategory()
     {
         List<CategoryResponseDTO> list=admin.getAllCategory();
-        return ResponseEntity.of(Optional.ofNullable(list));
+        return ResponseEntity.ok(list);
     }
 }

@@ -2,7 +2,9 @@ package com.aryan.ecommarsebackend.controller;
 
 import com.aryan.ecommarsebackend.dto.*;
 import com.aryan.ecommarsebackend.entity.*;
+import com.aryan.ecommarsebackend.service.CostumerService;
 import com.aryan.ecommarsebackend.service.CostumerServiceImp;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -13,19 +15,25 @@ import java.util.List;
 @RestController
 @RequestMapping("/customer")
 public class CustomerController {
-
     public CustomerController()
     {
 
     }
 
-    @Autowired
-    private CostumerServiceImp customer;
+    private CostumerService customer;
+
+    public CustomerController(CostumerService costumerService)
+    {
+        this.customer=costumerService;
+    }
+
+
     @PostMapping("/add/cartid/{cartId}")
-    public ResponseEntity<ProductResponseDTO> addProductToCart(@RequestBody ProductRequestDTO product, @PathVariable Integer cartId)
+    public ResponseEntity<ProductResponseDTO> addProductToCart(@Valid  @RequestBody ProductRequestDTO product, @PathVariable Integer cartId)
     {
         return customer.addProductToCart(product,cartId);
     }
+
     @DeleteMapping("/delete/cartId/{cartId}/product/{productId}")
     public ResponseEntity<CartItemResponseDTO> removeProductFromCart(@PathVariable  Integer cartId, @PathVariable  Integer productId)
     {
