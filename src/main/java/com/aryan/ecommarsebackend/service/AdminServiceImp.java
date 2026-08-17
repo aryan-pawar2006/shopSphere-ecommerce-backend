@@ -94,16 +94,14 @@ public class AdminServiceImp implements AdminService{
 
     @Override
     public ResponseEntity<CategoryResponseDTO> addCategory(CategoryRequestDTO category) {
-        CategoryEntity category1=new CategoryEntity();
+        CategoryEntity category1=new CategoryEntity(category.getName(), category.getDescription());
         category1.setName(category.getName());
         category1.setDescription(category.getDescription());
 
-        CategoryResponseDTO responseDTO=new CategoryResponseDTO();
         CategoryEntity savedCategory=categoryrepo.save(category1);
 
-        responseDTO.setId(savedCategory.getId());
-        responseDTO.setName(savedCategory.getName());
-        responseDTO.setDescription(savedCategory.getDescription());
+        CategoryResponseDTO responseDTO=new CategoryResponseDTO(savedCategory.getId(),savedCategory.getName(),savedCategory.getDescription());
+
         return ResponseEntity.ok(responseDTO);
     }
 
@@ -111,10 +109,7 @@ public class AdminServiceImp implements AdminService{
     public ResponseEntity<CategoryResponseDTO> removeCategory(Integer id) {
         CategoryEntity category=categoryrepo.getReferenceById(id);
         categoryrepo.deleteById(id);
-        CategoryResponseDTO responseDTO=new CategoryResponseDTO();
-        responseDTO.setId(category.getId());
-        responseDTO.setName(category.getName());
-        responseDTO.setDescription(category.getDescription());
+        CategoryResponseDTO responseDTO=new CategoryResponseDTO(category.getId(),category.getName(), category.getDescription());
         return ResponseEntity.ok(responseDTO);
     }
 

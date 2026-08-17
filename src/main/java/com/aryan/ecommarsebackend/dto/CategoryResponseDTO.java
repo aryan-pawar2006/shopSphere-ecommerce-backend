@@ -8,12 +8,10 @@ public class CategoryResponseDTO {
     private String description;
 
     public CategoryResponseDTO(Integer id, String name, String description) {
+        this.id=id;
+        this.name=name;
+        this.description=description;
     }
-
-    public CategoryResponseDTO() {
-
-    }
-
     public Integer getId() {
         return id;
     }

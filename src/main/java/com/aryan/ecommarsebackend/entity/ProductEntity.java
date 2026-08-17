@@ -14,8 +14,7 @@ public class ProductEntity {
     }
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    //create the product entity:
-    @NotNull
+    //create the product entity
     private Integer id;
     @NotBlank(message = "name  cannot remain blank!")
     private String name;

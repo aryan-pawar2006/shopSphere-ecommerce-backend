@@ -23,13 +23,6 @@ import java.util.Optional;
 @RequestMapping("/admin")
 public class AdminController {
 
-    //make default constructor:
-    public AdminController()
-    {
-
-    }
-
-
     private AdminService admin;
 
     public AdminController(AdminService admin)

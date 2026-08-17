@@ -7,14 +7,9 @@ import jakarta.validation.constraints.NotNull;
 @Entity
 @Table(name = "categoryEntity")
 public class CategoryEntity {
-    public CategoryEntity()
-    {
-
-    }
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     //create category entity:
-    @NotNull
     private Integer id;
     @NotBlank(message = "name field cannot be blank!")
     private String name;
@@ -22,6 +17,12 @@ public class CategoryEntity {
     private String description;
 
 
+    //create constructor to assign he values:
+    public CategoryEntity(String name,String description)
+    {
+        this.name=name;
+        this.description=description;
+    }
     public Integer getId() {
         return id;
     }

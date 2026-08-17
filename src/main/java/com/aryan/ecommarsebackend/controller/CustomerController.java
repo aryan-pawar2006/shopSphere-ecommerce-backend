@@ -15,11 +15,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/customer")
 public class CustomerController {
-    public CustomerController()
-    {
-
-    }
-
     private CostumerService customer;
 
     public CustomerController(CostumerService costumerService)
