@@ -14,12 +14,14 @@ public class CartEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+    @OneToOne
+    @JoinColumn(name = "user_id")
     private Integer userId;
     @NotNull(message = "local date and time cannot be null")
     private LocalDateTime createdAt;
     @NotNull(message = "local date and time cannot be null")
     private LocalDateTime updatedAt;
-
+    @ManyToOne
     private List<CartItem> cartItemsList = new ArrayList<>();
 
     public Integer getId() {
