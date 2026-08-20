@@ -5,8 +5,8 @@ import com.aryan.ecommarsebackend.entity.ProductEntity;
 
 public class CartItemResponseDTO {
     private Integer id;
-    private CartEntity cart;
-    private ProductEntity product;
+    private Integer cartId;
+    private Integer productId;
     private Double quantity;
     private Integer price;
 
@@ -14,12 +14,12 @@ public class CartItemResponseDTO {
         return id;
     }
 
-    public CartEntity getCart() {
-        return cart;
+    public Integer getCart() {
+        return cartId;
     }
 
-    public ProductEntity getProduct() {
-        return product;
+    public Integer getProduct() {
+        return productId;
     }
 
     public Double getQuantity() {
@@ -34,12 +34,12 @@ public class CartItemResponseDTO {
         this.id = id;
     }
 
-    public void setCart(CartEntity cart) {
-        this.cart = cart;
+    public void setCart(Integer cartId) {
+        this.cartId = cartId;
     }
 
-    public void setProduct(ProductEntity product) {
-        this.product = product;
+    public void setProduct(Integer productId) {
+        this.productId = productId;
     }
 
     public void setQuantity(Double quantity) {

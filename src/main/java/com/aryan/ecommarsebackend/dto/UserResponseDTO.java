@@ -9,13 +9,13 @@ public class UserResponseDTO {
     private String passWord;
     private boolean login;
     private String role;
-    private CartEntity cart;
+    private Integer cartId;
 
 
-    public UserResponseDTO()
-    {
+    public UserResponseDTO() {
 
     }
+
     public void setId(Integer id) {
         this.id = id;
     }
@@ -40,8 +40,8 @@ public class UserResponseDTO {
         this.role = role;
     }
 
-    public void setCart(CartEntity cart) {
-        this.cart = cart;
+    public void setCart(Integer cartId) {
+        this.cartId = cartId;
     }
 
     public Integer getId() {
@@ -68,7 +68,7 @@ public class UserResponseDTO {
         return role;
     }
 
-    public CartEntity getCart() {
-        return cart;
+    public Integer getCart() {
+        return cartId;
     }
 }

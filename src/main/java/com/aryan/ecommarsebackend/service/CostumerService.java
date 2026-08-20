@@ -13,7 +13,6 @@ import java.util.List;
 @Service
 public interface CostumerService {
     public ResponseEntity<UserResponseDTO> addUser(UserRequestDTO userRequestDTO);
-
     public ResponseEntity<ProductResponseDTO> addProductToCart(Integer userID,ProductRequestDTO product);
     public ResponseEntity<CartItemResponseDTO> removeProductFromCart(Integer cartId, Integer productId);
     public ResponseEntity<CartItemResponseDTO>  updateCartItem(Integer cartItemId,Double quantity);

@@ -7,19 +7,18 @@ import jakarta.validation.constraints.NotNull;
 @Entity
 @Table(name = "Address")
 public class AddressEntity {
-    AddressEntity()
-    {
+    AddressEntity() {
 
     }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     //create field for address:
     @NotNull(message = "id cannot be null!")
     private Integer id;
-    @ManyToOne
     @JoinColumn(name = "user_id")
-    @NotBlank(message = "user cannot be blank!")
-    private UserEntity user;
+    @NotNull(message = "user cannot be blank!")
+    private Integer userId;
     @NotBlank(message = "address cannot be blank!")
     private String addressLine;
     @NotNull(message = "their must have value to pin code!")
@@ -33,8 +32,8 @@ public class AddressEntity {
         return id;
     }
 
-    public UserEntity getUser() {
-        return user;
+    public Integer getUser() {
+        return userId;
     }
 
     public String getAddressLine() {
@@ -57,8 +56,8 @@ public class AddressEntity {
         this.id = id;
     }
 
-    public void setUser(UserEntity user) {
-        this.user = user;
+    public void setUser(Integer userId) {
+        this.userId = userId;
     }
 
     public void setAddressLine(String addressLine) {

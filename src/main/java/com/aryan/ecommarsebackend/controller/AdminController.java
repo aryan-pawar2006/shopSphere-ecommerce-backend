@@ -25,58 +25,55 @@ public class AdminController {
 
     private AdminService admin;
 
-    public AdminController(AdminService admin)
-    {
-        this.admin=admin;
+    public AdminController(AdminService admin) {
+        this.admin = admin;
     }
 
 
     @PostMapping("/add")
-    public ResponseEntity<ProductResponseDTO> addProduct(@Valid @RequestBody ProductRequestDTO product)
-    {
-       return admin.addProduct(product);
+    public ResponseEntity<ProductResponseDTO> addProduct(@Valid @RequestBody ProductRequestDTO product) {
+        return admin.addProduct(product);
     }
 
     @DeleteMapping("/delete/{productId}")
-    public ResponseEntity<ProductResponseDTO> deleteProduct(@PathVariable Integer productId)
-    {
+    public ResponseEntity<ProductResponseDTO> deleteProduct(@PathVariable Integer productId) {
         return admin.deleteProduct(productId);
     }
+
     @PutMapping("/update/proId/{productId}")
-    public ResponseEntity<ProductResponseDTO> updateProduct(@PathVariable  Integer productId,@Valid @RequestBody  ProductRequestDTO product)
-    {
-        return admin.updateProduct(productId,product);
+    public ResponseEntity<ProductResponseDTO> updateProduct(@PathVariable Integer productId, @Valid @RequestBody ProductRequestDTO product) {
+        return admin.updateProduct(productId, product);
     }
+
     @PutMapping("/updateStack/productId/{productId}/newstack/{newStack}")
-    public ResponseEntity<ProductResponseDTO> updateStack(@PathVariable  Integer productId, @PathVariable  Double newStack)
-    {
-        return admin.updateStack(productId,newStack);
+    public ResponseEntity<ProductResponseDTO> updateStack(@PathVariable Integer productId, @PathVariable Double newStack) {
+        return admin.updateStack(productId, newStack);
     }
+
     @PostMapping("/addCategory")
-    public ResponseEntity<CategoryResponseDTO> addCategory(@Valid @RequestBody CategoryRequestDTO category)
-    {
+    public ResponseEntity<CategoryResponseDTO> addCategory(@Valid @RequestBody CategoryRequestDTO category) {
         return admin.addCategory(category);
     }
+
     @DeleteMapping("/removeCategory/{categoryId}")
-    public ResponseEntity<CategoryResponseDTO> removeCategory(@PathVariable  Integer categoryId)
-    {
+    public ResponseEntity<CategoryResponseDTO> removeCategory(@PathVariable Integer categoryId) {
         return admin.removeCategory(categoryId);
     }
+
     @GetMapping("/getProduct/{productId}")
-    public ResponseEntity<ProductResponseDTO> getProduct(@PathVariable  Integer productId)
-    {
+    public ResponseEntity<ProductResponseDTO> getProduct(@PathVariable Integer productId) {
         return admin.getProduct(productId);
     }
+
     @GetMapping("/getAllProduct")
-    public ResponseEntity<List<ProductResponseDTO>> getAllProduct()
-    {
-        List<ProductResponseDTO> list=admin.getAllProduct();
+    public ResponseEntity<List<ProductResponseDTO>> getAllProduct() {
+        List<ProductResponseDTO> list = admin.getAllProduct();
         return ResponseEntity.ok(list);
     }
+
     @GetMapping("/getAllCategory")
-    public ResponseEntity<List<CategoryResponseDTO>> getAllCategory()
-    {
-        List<CategoryResponseDTO> list=admin.getAllCategory();
+    public ResponseEntity<List<CategoryResponseDTO>> getAllCategory() {
+        List<CategoryResponseDTO> list = admin.getAllCategory();
         return ResponseEntity.ok(list);
     }
 }

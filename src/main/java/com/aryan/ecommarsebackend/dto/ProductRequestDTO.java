@@ -12,7 +12,7 @@ public class ProductRequestDTO {
     @NotBlank(message = "message cannot be blank!")
     private String name;
     @NotNull(message = "category cannot be blank!")
-    private CategoryEntity category;
+    private Integer categoryId;
     @NotNull(message = "this field cannot be blank!")
     private LocalDateTime inventoryDate;
     @NotNull(message = "their must have to be some stack!")
@@ -26,8 +26,8 @@ public class ProductRequestDTO {
         return name;
     }
 
-    public CategoryEntity getCategory() {
-        return category;
+    public Integer getCategory() {
+        return categoryId;
     }
 
     public LocalDateTime getInventoryDate() {
@@ -46,8 +46,8 @@ public class ProductRequestDTO {
         this.name = name;
     }
 
-    public void setCategory(CategoryEntity category) {
-        this.category = category;
+    public void setCategory(Integer categoryId) {
+        this.categoryId = categoryId;
     }
 
     public void setInventoryDate(LocalDateTime inventoryDate) {

@@ -7,37 +7,34 @@ import org.springframework.security.web.csrf.CsrfTokenRepository;
 import tools.jackson.databind.ext.javatime.deser.LocalDateDeserializer;
 
 import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "orderEntity")
 public class OrderEntity {
-    OrderEntity()
-    {
+    OrderEntity() {
 
     }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    //create field fr order :
-    @NotNull
     private Integer id;
-    @ManyToOne
+
     @JoinColumn(name = "user_id")
-    @NotBlank(message = "user cannot be blank")
-    private  UserEntity user;
+    private Integer userId;
     @NotBlank(message = "status field cannot be blank")
     private String status;
-    @NotBlank(message = "their must have to be some ordered date!")
+    @NotNull(message = "their must have to be some ordered date!")
     private LocalDateTime orderedDate;
-    @NotNull
+    @NotNull(message = "totalAmountField cannot be NotNull")
     private double totalAmount;
-
 
 
     public Integer getId() {
         return id;
     }
 
-    public UserEntity getUser() {
-        return user;
+    public Integer getUser() {
+        return userId;
     }
 
     public String getStatus() {
@@ -56,8 +53,8 @@ public class OrderEntity {
         this.id = id;
     }
 
-    public void setUser(UserEntity user) {
-        this.user = user;
+    public void setUser(Integer userId) {
+        this.userId = userId;
     }
 
     public void setStatus(String status) {

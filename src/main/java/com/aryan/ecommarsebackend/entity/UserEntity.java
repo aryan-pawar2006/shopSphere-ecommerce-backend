@@ -2,10 +2,14 @@ package com.aryan.ecommarsebackend.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import org.hibernate.id.IntegralDataTypeHolder;
 
 @Entity
 @Table(name = "userEntity")
 public class UserEntity {
+
+    public UserEntity() {
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -14,10 +18,10 @@ public class UserEntity {
     @NotBlank(message = "name cannot be blank")
     private String name;
 
-    @NotBlank(message = "userName field cannot be blank!")
+    @NotBlank(message = "userName cannot be blank")
     private String userName;
 
-    @NotBlank(message = "password field cannot be blank")
+    @NotBlank(message = "password cannot be blank")
     private String passWord;
 
     private boolean login;
@@ -25,54 +29,24 @@ public class UserEntity {
     @NotBlank(message = "role cannot be blank")
     private String role;
 
-    @ManyToOne
+
     @JoinColumn(name = "cart_id")
-    private CartEntity cart;
+    private Integer cartId;
 
-    // constructors, getters, setters
-
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public void setName(@NotBlank(message = "name cannot be blank") String name) {
-        this.name = name;
-    }
-
-    public void setUserName(@NotBlank(message = "userName field cannot be blank!") String userName) {
-        this.userName = userName;
-    }
-
-    public void setPassWord(@NotBlank(message = "password field cannot be blank") String passWord) {
-        this.passWord = passWord;
-    }
-
-    public void setLogin(boolean login) {
-        this.login = login;
-    }
-
-    public void setRole(@NotBlank(message = "role cannot be blank") String role) {
-        this.role = role;
-    }
-
-    public void setCart(CartEntity cart) {
-        this.cart = cart;
-    }
 
     public Integer getId() {
         return id;
     }
 
-    public @NotBlank(message = "name cannot be blank") String getName() {
+    public String getName() {
         return name;
     }
 
-    public @NotBlank(message = "userName field cannot be blank!") String getUserName() {
+    public String getUserName() {
         return userName;
     }
 
-    public @NotBlank(message = "password field cannot be blank") String getPassWord() {
+    public String getPassWord() {
         return passWord;
     }
 
@@ -80,15 +54,39 @@ public class UserEntity {
         return login;
     }
 
-    public @NotBlank(message = "role cannot be blank") String getRole() {
+    public String getRole() {
         return role;
     }
 
-    public CartEntity getCart() {
-        return cart;
+    public Integer getCart() {
+        return cartId;
     }
 
-    public String getPassword() {
-        return passWord;
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public void setPassWord(String passWord) {
+        this.passWord = passWord;
+    }
+
+    public void setLogin(boolean login) {
+        this.login = login;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public void setCart(Integer cartId) {
+        this.cartId = cartId;
     }
 }

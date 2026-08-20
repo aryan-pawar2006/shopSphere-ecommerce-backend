@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 public class OrderResponseDTO {
     private int id;
-    private UserEntity user;
+    private Integer userId;
     private String status;
     private LocalDateTime orderedDate;
     private Double totalAmount;
@@ -22,8 +22,8 @@ public class OrderResponseDTO {
         return id;
     }
 
-    public UserEntity getUser() {
-        return user;
+    public Integer getUser() {
+        return userId;
     }
 
     public String getStatus() {
@@ -42,8 +42,8 @@ public class OrderResponseDTO {
         this.id = id;
     }
 
-    public void setUser(UserEntity user) {
-        this.user = user;
+    public void setUser(Integer userId) {
+        this.userId = userId;
     }
 
     public void setStatus(String status) {

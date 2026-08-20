@@ -6,34 +6,30 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "productEntity")
 public class ProductEntity {
-    public ProductEntity(){
+    public ProductEntity() {
 
     }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    //create the product entity
     private Integer id;
     @NotBlank(message = "name  cannot remain blank!")
     private String name;
-    @ManyToOne
+
     @JoinColumn(name = "category_id")
     @NotNull(message = "category field cannot be blank")
-    private CategoryEntity category;
+    private Integer categoryId;
     @NotNull(message = "this field cannot be blank")
     private LocalDateTime inventoryDate;
-    @NotNull
+    @NotNull(message = "stack cannot be null")
     private double stack;
-    @NotNull
+    @NotNull(message = "price cannot be null")
     private Integer price;
 
-    //create constructor for this:
-
-
-
-    //generate getter and setter:
 
     public Integer getId() {
         return id;
@@ -43,8 +39,8 @@ public class ProductEntity {
         return name;
     }
 
-    public CategoryEntity getCategory() {
-        return category;
+    public Integer getCategory() {
+        return categoryId;
     }
 
     public LocalDateTime getInventoryDate() {
@@ -67,8 +63,8 @@ public class ProductEntity {
         this.name = name;
     }
 
-    public void setCategory(CategoryEntity category) {
-        this.category = category;
+    public void setCategory(Integer categoryId) {
+        this.categoryId = categoryId;
     }
 
     public void setInventoryDate(LocalDateTime inventoryDate) {

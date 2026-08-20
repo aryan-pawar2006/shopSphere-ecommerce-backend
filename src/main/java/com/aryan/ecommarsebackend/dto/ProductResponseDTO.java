@@ -8,7 +8,7 @@ public class ProductResponseDTO {
     //write fields that we want to see in response:
     private Integer id;
     private String name;
-    private CategoryEntity category;
+    private Integer categoryId;
     private LocalDateTime inventory_Date;
     private Double stack;
     private Integer price;
@@ -30,8 +30,8 @@ public class ProductResponseDTO {
         return name;
     }
 
-    public CategoryEntity getCategory() {
-        return category;
+    public Integer getCategory() {
+        return categoryId;
     }
 
     public LocalDateTime getInventory_Date() {
@@ -54,8 +54,8 @@ public class ProductResponseDTO {
         this.name = name;
     }
 
-    public void setCategory(CategoryEntity category) {
-        this.category = category;
+    public void setCategory(Integer categoryId) {
+        this.categoryId = categoryId;
     }
 
     public void setInventory_Date(LocalDateTime inventory_Date) {

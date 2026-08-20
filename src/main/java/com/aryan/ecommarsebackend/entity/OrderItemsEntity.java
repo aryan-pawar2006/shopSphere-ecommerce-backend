@@ -7,39 +7,35 @@ import jakarta.validation.constraints.NotNull;
 @Entity
 @Table(name = "orderItemEntity")
 public class OrderItemsEntity {
-    OrderItemsEntity()
-    {
+    OrderItemsEntity() {
 
     }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @NotNull
     private Integer id;
-    @ManyToOne
-    @JoinColumn(name = "order_id")
-    @NotBlank(message = "this field must have to contain some value!")
-    private OrderEntity order;
-    @ManyToOne
-    @JoinColumn(name = "product_id")
-    @NotBlank(message = "product fild should have to contain some value!")
-    private ProductEntity product;
-    @NotNull
-    private double quantity;
-    @NotNull
-    private Integer price;
 
+    @JoinColumn(name = "order_id")
+    private Integer orderId;
+
+    @JoinColumn(name = "product_id")
+    private Integer productId;
+    @NotNull(message = "quantity field cannot be null")
+    private double quantity;
+    @NotNull(message = "price field cannot be negative ")
+    private Integer price;
 
 
     public Integer getId() {
         return id;
     }
 
-    public OrderEntity getOrder() {
-        return order;
+    public Integer getOrder() {
+        return orderId;
     }
 
-    public ProductEntity getProduct() {
-        return product;
+    public Integer getProduct() {
+        return productId;
     }
 
     public double getQuantity() {
@@ -54,12 +50,12 @@ public class OrderItemsEntity {
         this.id = id;
     }
 
-    public void setOrder(OrderEntity order) {
-        this.order = order;
+    public void setOrder(Integer orderId) {
+        this.orderId = orderId;
     }
 
-    public void setProduct(ProductEntity product) {
-        this.product = product;
+    public void setProduct(Integer productId) {
+        this.productId = productId;
     }
 
     public void setQuantity(double quantity) {

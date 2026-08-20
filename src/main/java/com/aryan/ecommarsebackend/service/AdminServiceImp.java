@@ -3,12 +3,10 @@ package com.aryan.ecommarsebackend.service;
 import com.aryan.ecommarsebackend.dto.*;
 import com.aryan.ecommarsebackend.entity.CategoryEntity;
 import com.aryan.ecommarsebackend.entity.ProductEntity;
-import com.aryan.ecommarsebackend.entity.UserEntity;
 import com.aryan.ecommarsebackend.repository.CategoryRepo;
 import com.aryan.ecommarsebackend.repository.ProductRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,21 +14,30 @@ import java.util.List;
 
 @Service
 public class AdminServiceImp implements AdminService{
-    @Autowired
-    ProductRepo productrepo;
-    @Autowired
-    CategoryRepo categoryrepo;
+    private final ProductRepo productrepo;
+    private final CategoryRepo categoryrepo;
+
+
+    //here we are doing constructor dependency injection:
+    public AdminServiceImp(ProductRepo productrepo, CategoryRepo categoryrepo) {
+        this.productrepo = productrepo;
+        this.categoryrepo = categoryrepo;
+    }
 
 
     @Override
     public ResponseEntity<ProductResponseDTO> addProduct(ProductRequestDTO product) {
+        //creating productEntity object:
         ProductEntity product1=new ProductEntity();
         product1.setName(product.getName());
         product1.setCategory(product.getCategory());
         product1.setStack(product.getStack());
         product1.setInventoryDate(product.getInventoryDate());
         product1.setPrice(product.getPrice());
+
+        //we are saving that productEntity object:
         ProductEntity savedProduct=productrepo.save(product1);
+        //we are creating productResponse DTO object:
         ProductResponseDTO responseDTO=new ProductResponseDTO();
         responseDTO.setId(savedProduct.getId());
         responseDTO.setName(savedProduct.getName());

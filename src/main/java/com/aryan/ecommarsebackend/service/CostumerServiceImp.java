@@ -3,181 +3,307 @@ package com.aryan.ecommarsebackend.service;
 import com.aryan.ecommarsebackend.dto.*;
 import com.aryan.ecommarsebackend.entity.*;
 import com.aryan.ecommarsebackend.repository.*;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
-public class CostumerServiceImp implements CostumerService{
-    @Autowired
-    ProductRepo productRepo;
-    @Autowired
-    CartRepo cartrepo;
-    @Autowired
-    CartItemRepo cartItemRepo;
-    @Autowired
-    OrderRepo orderRepo;
-    @Autowired
-    UserRepo userRepo;
+public class CostumerServiceImp implements CostumerService {
+
+    private  final ProductRepo productRepo;
+    private final CartRepo cartrepo;
+    private final CartItemRepo cartItemRepo;
+    private final OrderRepo orderRepo;
+    private final UserRepo userRepo;
+
+    //use the constructor dependency injection:
+    public CostumerServiceImp(ProductRepo productRepo, CartRepo cartrepo, CartItemRepo cartItemRepo, OrderRepo orderRepo, UserRepo userRepo) {
+        this.productRepo = productRepo;
+        this.cartrepo = cartrepo;
+        this.cartItemRepo = cartItemRepo;
+        this.orderRepo = orderRepo;
+        this.userRepo = userRepo;
+    }
 
     @Override
     public ResponseEntity<UserResponseDTO> addUser(UserRequestDTO userRequestDTO) {
 
-        // 1. Create User
+        // Create User
         UserEntity user = new UserEntity();
 
         user.setName(userRequestDTO.getName());
         user.setUserName(userRequestDTO.getUserName());
-        user.setLogin(userRequestDTO.isLogin());
         user.setPassWord(userRequestDTO.getPassWord());
+        user.setLogin(userRequestDTO.isLogin());
         user.setRole(userRequestDTO.getRole());
 
-        // 2. Save User first
+        // Save user first
         UserEntity savedUser = userRepo.save(user);
 
-        // 3. Create Cart
+        // Create cart for this user
         CartEntity cart = new CartEntity();
 
-        // 4. Connect Cart with saved User
-        cart.setUser(savedUser);
+        cart.setUser(savedUser.getId());
 
-        // 5. Save Cart
+        // Save cart //so that new Id will get generated automatically:
         CartEntity savedCart = cartrepo.save(cart);
 
-        // 6. Connect User with Cart
-        savedUser.setCart(savedCart);
+        // Connect cart with user
+        savedUser.setCart(savedUser.getCart());
 
-        // 7. Save User again
-        userRepo.save(savedUser);
+        // Save user again
+        savedUser = userRepo.save(savedUser);
 
-        // 8. Create response
+        // Create response
         UserResponseDTO responseDTO = new UserResponseDTO();
 
         responseDTO.setId(savedUser.getId());
         responseDTO.setName(savedUser.getName());
         responseDTO.setRole(savedUser.getRole());
         responseDTO.setLogin(savedUser.isLogin());
-        responseDTO.setPassWord(savedUser.getPassword());
+        responseDTO.setPassWord(savedUser.getPassWord());
         responseDTO.setCart(savedUser.getCart());
 
         return ResponseEntity.ok(responseDTO);
     }
-    @Override
-    public ResponseEntity<ProductResponseDTO> addProductToCart(Integer userId,ProductRequestDTO product) {
-        UserEntity user=userRepo.findById(userId)
-                .orElseThrow(()-> new RuntimeException("user  not  found with id: "+userId));
-        CartEntity userCart=user.getCart();
 
+
+    @Override
+    public ResponseEntity<ProductResponseDTO> addProductToCart (Integer userId, ProductRequestDTO product) {
+
+        // Find user
+        UserEntity user = userRepo.findById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "User not found with id: " + userId
+                        )
+                );
+
+        // Get user's cart
+        CartEntity userCart = cartrepo.findById(user.getCart())
+                .orElseThrow(()->new RuntimeException("cart of user not found with id "+user.getCart()));
+
+
+        //create product entity first :
         ProductEntity product1=new ProductEntity();
         product1.setName(product.getName());
-        product1.setPrice(product.getPrice());
-        product1.setInventoryDate(product.getInventoryDate());
         product1.setCategory(product.getCategory());
+        product1.setPrice(product.getPrice());
         product1.setStack(product.getStack());
+        product1.setInventoryDate(product.getInventoryDate());
 
-        CartItem cartitem =new CartItem();
+        //save this product :
+        ProductEntity savedProduct=productRepo.save(product1);
 
-        cartitem.setId(product1.getId());
-        cartitem.setProduct(product1);
-        cartitem.setPrice(product1.getPrice());
-        cartitem.setCart(userCart);
-        cartitem.setQuantity(product1.getStack());
+        CartItem cartItem=new CartItem();
 
-        userCart.getCartItemsList().add(cartitem);
+        cartItem.setCart(userCart.getId());
+        cartItem.setProduct(savedProduct.getId());
+        cartItem.setQuantity(savedProduct.getStack());
+        cartItem.setPrice(savedProduct.getPrice());
 
-        ProductResponseDTO responseDTO=new ProductResponseDTO();
+        CartItem savedItem=cartItemRepo.save(cartItem);
+        //create productResponseEntity:
+        ProductResponseDTO productResponse=new ProductResponseDTO();
 
-        responseDTO.setId(product1.getId());
-        responseDTO.setName(product1.getName());
-        responseDTO.setInventory_Date(product1.getInventoryDate());
-        responseDTO.setPrice(product1.getPrice());
-        responseDTO.setCategory(product1.getCategory());
-        responseDTO.setStack(product1.getStack());
+        productResponse.setId(savedProduct.getId());
+        productResponse.setCategory(savedProduct.getCategory());
+        productResponse.setInventory_Date(savedProduct.getInventoryDate());
+        productResponse.setStack(savedProduct.getStack());
+        productResponse.setName(savedProduct.getName());
+        productResponse.setPrice(savedProduct.getPrice());
 
-        return ResponseEntity.ok(responseDTO);
+        userCart.getCartItemsList().add(savedItem);
+        return ResponseEntity.ok(productResponse);
     }
 
     @Override
     public ResponseEntity<CartItemResponseDTO> removeProductFromCart(Integer cartId, Integer cartItemId) {
-        CartEntity cart=cartrepo.getReferenceById(cartId);
-        CartItem item=cartItemRepo.getReferenceById(cartItemId);
-        cart.getCartItemsList().remove(item);
 
-        CartItemResponseDTO responseDTO=new CartItemResponseDTO();
+        //find the corresponding cart:
+        CartEntity cart = cartrepo.findById(cartId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Cart not found with id: " + cartId
+                        )
+                );
+        //find out the cartItem:
+        CartItem cartItem=cartItemRepo.findById(cartId)
+                        .orElseThrow(()->new RuntimeException("cartItem Not Found with cartItem id:"+cartId));
+        cart.getCartItemsList().remove(cartItem);
 
-        responseDTO.setCart(item.getCart());
-        responseDTO.setProduct(item.getProduct());
-        responseDTO.setQuantity(item.getQuantity());
-        responseDTO.setPrice(item.getPrice());
+        // Store response data before deleting
+        CartItemResponseDTO responseDTO =
+                new CartItemResponseDTO();
+
+        responseDTO.setCart(cartItem.getCart());
+        responseDTO.setProduct(cartItem.getProduct());
+        responseDTO.setQuantity(cartItem.getQuantity());
+        responseDTO.setPrice(cartItem.getPrice());
+        responseDTO.setId(cartItem.getId());
+
         return ResponseEntity.ok(responseDTO);
     }
 
     @Override
-    public ResponseEntity<CartItemResponseDTO> updateCartItem(Integer cartItemId, Double quantity) {
-          CartItem cartitem=cartItemRepo.getReferenceById(cartItemId);
-          cartitem.setQuantity(quantity);
+    public ResponseEntity<CartItemResponseDTO> updateCartItem(Integer cartItemId,Double quantity) {
 
-          CartItemResponseDTO responseDTO=new CartItemResponseDTO();
-        responseDTO.setCart(cartitem.getCart());
-        responseDTO.setProduct(cartitem.getProduct());
-        responseDTO.setQuantity(cartitem.getQuantity());
-        responseDTO.setPrice(cartitem.getPrice());
-          return ResponseEntity.ok(responseDTO);
+        //we are finding the CartItem;
+        CartItem cartItem = cartItemRepo.findById(cartItemId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Cart item not found with id: "
+                                        + cartItemId
+                        )
+                );
+
+        // Validate quantity
+        if (quantity <= 0) {
+            throw new RuntimeException(
+                    "Quantity must be greater than 0"
+            );
+        }
+
+        cartItem.setQuantity(quantity);
+
+        // Save updated cart item
+        CartItem updatedItem = cartItemRepo.save(cartItem);
+
+        // Response
+        CartItemResponseDTO responseDTO =
+                new CartItemResponseDTO();
+
+        responseDTO.setCart(updatedItem.getCart());
+        responseDTO.setProduct(updatedItem.getProduct());
+        responseDTO.setQuantity(updatedItem.getQuantity());
+        responseDTO.setPrice(updatedItem.getPrice());
+
+        return ResponseEntity.ok(responseDTO);
     }
 
     @Override
-    public ResponseEntity<CartResponeDTO> getCart(Integer userid) {
-        UserEntity user= userRepo.getReferenceById(userid);
-        CartEntity newCart=new CartEntity();
-        user.setCart(newCart);
+    public ResponseEntity<CartResponeDTO> getCart(Integer userId) {
 
-        CartResponeDTO responeDTO =new CartResponeDTO();
-        responeDTO.setUser(user);
-        responeDTO.setCartItemList(user.getCart().getCartItemsList());
-        responeDTO.setCreatedAt(user.getCart().getCreatedAt());
-        responeDTO.setUpdatedAt(user.getCart().getUpdatedAt());
-        return ResponseEntity.ok(responeDTO);
+        UserEntity user = userRepo.findById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "User not found with id: " + userId
+                        )
+                );
+
+        // Get existing cart
+        int cartId=user.getCart();
+
+        CartEntity cart=cartrepo.findById(cartId)
+                .orElseThrow(()->new RuntimeException("cart with the given not found: "+cartId));
+
+
+        CartResponeDTO responseDTO =
+                new CartResponeDTO();
+
+        responseDTO.setUser(user.getId());
+        responseDTO.setCartItemList(
+                cart.getCartItemsList()
+        );
+        responseDTO.setCreatedAt(
+                cart.getCreatedAt()
+        );
+        responseDTO.setUpdatedAt(
+                cart.getUpdatedAt()
+        );
+
+        return ResponseEntity.ok(responseDTO);
     }
-
 
     @Override
     public ResponseEntity<OrderResponseDTO> placeOrder(Integer orderId) {
-        OrderEntity currentOrder=orderRepo.getReferenceById(orderId);
+
+        OrderEntity currentOrder = orderRepo.findById(orderId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Order not found with id: "
+                                        + orderId
+                        )
+                );
+
+        currentOrder.setStatus("placed");
+
+        OrderResponseDTO responseDTO =
+                new OrderResponseDTO();
+
+        responseDTO.setUser(currentOrder.getUser());
+        responseDTO.setOrderedDate(
+                currentOrder.getOrderedDate()
+        );
+        responseDTO.setStatus(
+                currentOrder.getStatus()
+        );
+        responseDTO.setTotalAmount(
+                currentOrder.getTotalAmount()
+        );
+
         orderRepo.deleteById(orderId);
 
-        OrderResponseDTO responseDTO =new OrderResponseDTO();
-        responseDTO.setUser(currentOrder.getUser());
-        responseDTO.setOrderedDate(currentOrder.getOrderedDate());
-        responseDTO.setStatus(currentOrder.getStatus());
-        responseDTO.setTotalAmount(currentOrder.getTotalAmount());
-
-        return  ResponseEntity.ok(responseDTO);
-
+        return ResponseEntity.ok(responseDTO);
     }
 
     @Override
     public List<OrderResponseDTO> getAllOrders(Integer userId) {
 
-        List<OrderEntity> list=orderRepo.findAll();
+        // Check whether user exists
+        UserEntity user = userRepo.findById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "User not found with id: " + userId
+                        )
+                );
 
-        return list.stream()
-                .map(order -> new OrderResponseDTO(
-                        order.getId(),
-                        order.getUser(),
-                        order.getStatus(),
-                        order.getOrderedDate(),
+        List<OrderEntity> orders = orderRepo.findAll();
+
+        List<OrderResponseDTO> responseList =
+                new ArrayList<>();
+
+        for (OrderEntity order : orders) {
+
+            if (order.getUser() != null &&
+                    (order.getUser()==userId)) {
+
+                OrderResponseDTO responseDTO =
+                        new OrderResponseDTO();
+
+                responseDTO.setId(order.getId());
+                responseDTO.setUser(order.getUser());
+                responseDTO.setStatus(order.getStatus());
+                responseDTO.setOrderedDate(
+                        order.getOrderedDate()
+                );
+                responseDTO.setTotalAmount(
                         order.getTotalAmount()
-                ))
-                .toList();
+                );
+
+                responseList.add(responseDTO);
+            }
+        }
+
+        return responseList;
     }
+
 
     @Override
     public String getOrderStatus(Integer orderId) {
-        OrderEntity order=orderRepo.getReferenceById(orderId);
-        return  order.getStatus();
-    }
 
+        OrderEntity order = orderRepo.findById(orderId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Order not found with id: "
+                                        + orderId
+                        )
+                );
+
+        return order.getStatus();
+    }
 }
