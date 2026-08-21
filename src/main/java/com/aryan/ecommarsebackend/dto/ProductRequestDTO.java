@@ -1,64 +1,36 @@
 package com.aryan.ecommarsebackend.dto;
 
-import com.aryan.ecommarsebackend.entity.CategoryEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jdk.jfr.Category;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class ProductRequestDTO {
-    //here write the fields that we want to use to pass from request :
-    @NotBlank(message = "message cannot be blank!")
+    @NotBlank(message = "name cannot be blank")
     private String name;
-    @NotNull(message = "category cannot be blank!")
+    @NotNull(message = "categoryId cannot be null")
     private Integer categoryId;
-    @NotNull(message = "this field cannot be blank!")
+    @NotNull(message = "inventoryDate cannot be null")
     private LocalDateTime inventoryDate;
-    @NotNull(message = "their must have to be some stack!")
-    private Double stack;
-    @NotNull(message = "price cannot be null!")
-    private Integer price;
+    @NotNull(message = "stock cannot be null")
+    @PositiveOrZero(message = "stock cannot be negative")
+    private Integer stock;
+    @NotNull(message = "price cannot be null")
+    @Positive(message = "price must be greater than zero")
+    private BigDecimal price;
 
-    //create  getter and setter for this:
+    public String getName() { return name; }
+    public Integer getCategoryId() { return categoryId; }
+    public LocalDateTime getInventoryDate() { return inventoryDate; }
+    public Integer getStock() { return stock; }
+    public BigDecimal getPrice() { return price; }
 
-    public String getName() {
-        return name;
-    }
-
-    public Integer getCategory() {
-        return categoryId;
-    }
-
-    public LocalDateTime getInventoryDate() {
-        return inventoryDate;
-    }
-
-    public Double getStack() {
-        return stack;
-    }
-
-    public Integer getPrice() {
-        return price;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setCategory(Integer categoryId) {
-        this.categoryId = categoryId;
-    }
-
-    public void setInventoryDate(LocalDateTime inventoryDate) {
-        this.inventoryDate = inventoryDate;
-    }
-
-    public void setStack(Double stack) {
-        this.stack = stack;
-    }
-
-    public void setPrice(Integer price) {
-        this.price = price;
-    }
+    public void setName(String name) { this.name = name; }
+    public void setCategoryId(Integer categoryId) { this.categoryId = categoryId; }
+    public void setInventoryDate(LocalDateTime inventoryDate) { this.inventoryDate = inventoryDate; }
+    public void setStock(Integer stock) { this.stock = stock; }
+    public void setPrice(BigDecimal price) { this.price = price; }
 }

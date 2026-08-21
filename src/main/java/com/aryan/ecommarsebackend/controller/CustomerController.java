@@ -3,6 +3,7 @@ package com.aryan.ecommarsebackend.controller;
 import com.aryan.ecommarsebackend.dto.*;
 import com.aryan.ecommarsebackend.service.CostumerService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,70 +13,55 @@ import java.util.List;
 @RequestMapping("/customer")
 public class CustomerController {
 
-    //this is customer service dependency:
-    private final CostumerService customer;
+    private final CostumerService customerService;
 
-    //this is  constructor dependency injection
-    public CustomerController(CostumerService costumerService) {
-        this.customer = costumerService;
+    public CustomerController(CostumerService customerService) {
+        this.customerService = customerService;
     }
 
-    // ADD USER
     @PostMapping("/addUser")
-    public ResponseEntity<UserResponseDTO> addUser(
-            @Valid @RequestBody UserRequestDTO user) {
-
-        return customer.addUser(user);
+    public ResponseEntity<UserResponseDTO> addUser(@Valid @RequestBody UserRequestDTO user) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(customerService.addUser(user));
     }
 
-    //this is method to add product into cart:
-    @PostMapping("addProductToCart/{userId}")
-    public ResponseEntity<ProductResponseDTO> addProductToCart(@PathVariable Integer userId, @RequestBody ProductRequestDTO product) {
-        return customer.addProductToCart(userId, product);
+    @PostMapping("/addProductToCart/{userId}")
+    public ResponseEntity<CartItemResponseDTO> addProductToCart(
+            @PathVariable Integer userId,
+            @Valid @RequestBody AddToCartRequestDTO request) {
+        return ResponseEntity.ok(customerService.addProductToCart(userId, request));
     }
 
-    //this is method to remove product from cart
-    @DeleteMapping("/delete/cartId/{cartId}/product/{productId}")
+    @DeleteMapping("/delete/cartId/{cartId}/cartItemId/{cartItemId}")
     public ResponseEntity<CartItemResponseDTO> removeProductFromCart(
             @PathVariable Integer cartId,
-            @PathVariable Integer productId) {
-
-        return customer.removeProductFromCart(cartId, productId);
+            @PathVariable Integer cartItemId) {
+        return ResponseEntity.ok(customerService.removeProductFromCart(cartId, cartItemId));
     }
 
     @PutMapping("/update/cartitemid/{cartItemId}/quantity/{quantity}")
     public ResponseEntity<CartItemResponseDTO> updateCartItem(
             @PathVariable Integer cartItemId,
-            @PathVariable Double quantity) {
-
-        return customer.updateCartItem(cartItemId, quantity);
+            @PathVariable Integer quantity) {
+        return ResponseEntity.ok(customerService.updateCartItem(cartItemId, quantity));
     }
 
     @GetMapping("/getcart/userId/{userId}")
-    public ResponseEntity<CartResponeDTO> getCart(
-            @PathVariable Integer userId) {
-
-        return customer.getCart(userId);
+    public ResponseEntity<CartResponeDTO> getCart(@PathVariable Integer userId) {
+        return ResponseEntity.ok(customerService.getCart(userId));
     }
 
     @PutMapping("/placeorder/orderId/{orderId}")
-    public ResponseEntity<OrderResponseDTO> placeOrder(
-            @PathVariable Integer orderId) {
-
-        return customer.placeOrder(orderId);
+    public ResponseEntity<OrderResponseDTO> placeOrder(@PathVariable Integer orderId) {
+        return ResponseEntity.ok(customerService.placeOrder(orderId));
     }
 
-    @GetMapping("/getallproduct/userId/{userId}")
-    public List<OrderResponseDTO> getAllOrders(
-            @PathVariable Integer userId) {
-
-        return customer.getAllOrders(userId);
+    @GetMapping("/getallorders/userId/{userId}")
+    public ResponseEntity<List<OrderResponseDTO>> getAllOrders(@PathVariable Integer userId) {
+        return ResponseEntity.ok(customerService.getAllOrders(userId));
     }
 
     @GetMapping("/getstatus/orderId/{orderId}")
-    public String getOrderStatus(
-            @PathVariable Integer orderId) {
-
-        return customer.getOrderStatus(orderId);
+    public ResponseEntity<String> getOrderStatus(@PathVariable Integer orderId) {
+        return ResponseEntity.ok(customerService.getOrderStatus(orderId));
     }
 }

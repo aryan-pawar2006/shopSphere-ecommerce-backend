@@ -1,72 +1,39 @@
 package com.aryan.ecommarsebackend.dto;
 
-import com.aryan.ecommarsebackend.entity.CategoryEntity;
-
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class ProductResponseDTO {
-    //write fields that we want to see in response:
     private Integer id;
     private String name;
     private Integer categoryId;
-    private LocalDateTime inventory_Date;
-    private Double stack;
-    private Integer price;
+    private LocalDateTime inventoryDate;
+    private Integer stock;
+    private BigDecimal price;
 
-    public ProductResponseDTO(Integer id, String name, CategoryEntity category, LocalDateTime inventoryDate, Integer price, double stack) {
-    }
+    public ProductResponseDTO() {}
 
-    public ProductResponseDTO() {
-
-    }
-
-    //create getter and setter:
-
-    public Integer getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Integer getCategory() {
-        return categoryId;
-    }
-
-    public LocalDateTime getInventory_Date() {
-        return inventory_Date;
-    }
-
-    public Double getStack() {
-        return stack;
-    }
-
-    public Integer getPrice() {
-        return price;
-    }
-
-    public void setId(Integer id) {
+    public ProductResponseDTO(Integer id, String name, Integer categoryId,
+                              LocalDateTime inventoryDate, BigDecimal price, Integer stock) {
         this.id = id;
-    }
-
-    public void setName(String name) {
         this.name = name;
-    }
-
-    public void setCategory(Integer categoryId) {
         this.categoryId = categoryId;
-    }
-
-    public void setInventory_Date(LocalDateTime inventory_Date) {
-        this.inventory_Date = inventory_Date;
-    }
-
-    public void setStack(Double stack) {
-        this.stack = stack;
-    }
-
-    public void setPrice(Integer price) {
+        this.inventoryDate = inventoryDate;
         this.price = price;
+        this.stock = stock;
     }
+
+    public Integer getId() { return id; }
+    public String getName() { return name; }
+    public Integer getCategoryId() { return categoryId; }
+    public LocalDateTime getInventoryDate() { return inventoryDate; }
+    public Integer getStock() { return stock; }
+    public BigDecimal getPrice() { return price; }
+
+    public void setId(Integer id) { this.id = id; }
+    public void setName(String name) { this.name = name; }
+    public void setCategoryId(Integer categoryId) { this.categoryId = categoryId; }
+    public void setInventoryDate(LocalDateTime inventoryDate) { this.inventoryDate = inventoryDate; }
+    public void setStock(Integer stock) { this.stock = stock; }
+    public void setPrice(BigDecimal price) { this.price = price; }
 }

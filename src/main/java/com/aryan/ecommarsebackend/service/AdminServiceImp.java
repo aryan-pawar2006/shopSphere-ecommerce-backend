@@ -3,177 +3,121 @@ package com.aryan.ecommarsebackend.service;
 import com.aryan.ecommarsebackend.dto.*;
 import com.aryan.ecommarsebackend.entity.CategoryEntity;
 import com.aryan.ecommarsebackend.entity.ProductEntity;
+import com.aryan.ecommarsebackend.exception.CategoryNotFoundException;
+import com.aryan.ecommarsebackend.exception.ProductNotFoundexception;
 import com.aryan.ecommarsebackend.repository.CategoryRepo;
 import com.aryan.ecommarsebackend.repository.ProductRepo;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class AdminServiceImp implements AdminService{
-    private final ProductRepo productrepo;
-    private final CategoryRepo categoryrepo;
+public class AdminServiceImp implements AdminService {
 
+    private final ProductRepo productRepo;
+    private final CategoryRepo categoryRepo;
 
-    //here we are doing constructor dependency injection:
-    public AdminServiceImp(ProductRepo productrepo, CategoryRepo categoryrepo) {
-        this.productrepo = productrepo;
-        this.categoryrepo = categoryrepo;
-    }
-
-
-    @Override
-    public ResponseEntity<ProductResponseDTO> addProduct(ProductRequestDTO product) {
-        //creating productEntity object:
-        ProductEntity product1=new ProductEntity();
-        product1.setName(product.getName());
-        product1.setCategory(product.getCategory());
-        product1.setStack(product.getStack());
-        product1.setInventoryDate(product.getInventoryDate());
-        product1.setPrice(product.getPrice());
-
-        //we are saving that productEntity object:
-        ProductEntity savedProduct=productrepo.save(product1);
-        //we are creating productResponse DTO object:
-        ProductResponseDTO responseDTO=new ProductResponseDTO();
-        responseDTO.setId(savedProduct.getId());
-        responseDTO.setName(savedProduct.getName());
-        responseDTO.setCategory(savedProduct.getCategory());
-        responseDTO.setStack(savedProduct.getStack());
-        responseDTO.setPrice(savedProduct.getPrice());
-        responseDTO.setInventory_Date(savedProduct.getInventoryDate());
-        return ResponseEntity.ok(responseDTO);
+    public AdminServiceImp(ProductRepo productRepo, CategoryRepo categoryRepo) {
+        this.productRepo = productRepo;
+        this.categoryRepo = categoryRepo;
     }
 
     @Override
-    public ResponseEntity<ProductResponseDTO> deleteProduct(Integer id) {
-        ProductEntity product=productrepo.findById(id)
-                        .orElseThrow(()-> new RuntimeException("product not found"));
-        ProductResponseDTO responseDTO=new ProductResponseDTO();
-        responseDTO.setId(product.getId());
-        responseDTO.setName(product.getName());
-        responseDTO.setInventory_Date(product.getInventoryDate());
-        responseDTO.setCategory(product.getCategory());
-        responseDTO.setPrice(product.getPrice());
-        responseDTO.setStack(product.getStack());
+    public ProductResponseDTO addProduct(ProductRequestDTO request) {
+        CategoryEntity category = categoryRepo.findById(request.getCategoryId())
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found: " + request.getCategoryId()));
 
-        productrepo.delete(product);
-        return ResponseEntity.ok(responseDTO);
+        ProductEntity product = new ProductEntity();
+        applyProductRequest(product, request, category);
+        return toProductResponse(productRepo.save(product));
     }
 
     @Override
-    public ResponseEntity<ProductResponseDTO> updateProduct(Integer id, ProductRequestDTO product) {
-        ProductEntity oldProduct=productrepo.getReferenceById(id);
-        oldProduct.setName(product.getName());
-        oldProduct.setCategory(product.getCategory());
-        oldProduct.setStack(product.getStack());
-        oldProduct.setPrice(product.getPrice());
-        oldProduct.setInventoryDate(product.getInventoryDate());
-
-        ProductResponseDTO responseDTO=new ProductResponseDTO();
-        responseDTO.setId(oldProduct.getId());
-        responseDTO.setName(oldProduct.getName());
-        responseDTO.setStack(oldProduct.getStack());
-        responseDTO.setInventory_Date(oldProduct.getInventoryDate());
-        responseDTO.setCategory(oldProduct.getCategory());
-        responseDTO.setPrice(oldProduct.getPrice());
-        return ResponseEntity.ok(responseDTO);
+    public ProductResponseDTO deleteProduct(Integer id) {
+        ProductEntity product = findProduct(id);
+        ProductResponseDTO response = toProductResponse(product);
+        productRepo.delete(product);
+        return response;
     }
 
     @Override
-    public ResponseEntity<ProductResponseDTO> updateStack(Integer id, Double stack) {
-        ProductEntity newProduct=productrepo.getReferenceById(id);
-        newProduct.setStack(stack);
+    @Transactional
+    public ProductResponseDTO updateProduct(Integer id, ProductRequestDTO request) {
+        ProductEntity product = findProduct(id);
+        CategoryEntity category = categoryRepo.findById(request.getCategoryId())
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found: " + request.getCategoryId()));
 
-        ProductResponseDTO responseDTO=new ProductResponseDTO();
-        responseDTO.setId(newProduct.getId());
-        responseDTO.setPrice(newProduct.getPrice());
-        responseDTO.setName(newProduct.getName());
-        responseDTO.setStack(newProduct.getStack());
-        responseDTO.setInventory_Date(newProduct.getInventoryDate());
-        responseDTO.setCategory(newProduct.getCategory());
-        return ResponseEntity.ok(responseDTO);
+        applyProductRequest(product, request, category);
+        return toProductResponse(product);
     }
 
     @Override
-    public ResponseEntity<CategoryResponseDTO> addCategory(CategoryRequestDTO category) {
-        CategoryEntity category1=new CategoryEntity(category.getName(), category.getDescription());
-        category1.setName(category.getName());
-        category1.setDescription(category.getDescription());
-
-        CategoryEntity savedCategory=categoryrepo.save(category1);
-
-        CategoryResponseDTO responseDTO=new CategoryResponseDTO(savedCategory.getId(),savedCategory.getName(),savedCategory.getDescription());
-
-        return ResponseEntity.ok(responseDTO);
+    @Transactional
+    public ProductResponseDTO updateStock(Integer id, Integer stock) {
+        if (stock == null || stock < 0) {
+            throw new IllegalArgumentException("stock cannot be negative");
+        }
+        ProductEntity product = findProduct(id);
+        product.setStock(stock);
+        return toProductResponse(product);
     }
 
     @Override
-    public ResponseEntity<CategoryResponseDTO> removeCategory(Integer id) {
-        CategoryEntity category=categoryrepo.getReferenceById(id);
-        categoryrepo.deleteById(id);
-        CategoryResponseDTO responseDTO=new CategoryResponseDTO(category.getId(),category.getName(), category.getDescription());
-        return ResponseEntity.ok(responseDTO);
+    public CategoryResponseDTO addCategory(CategoryRequestDTO request) {
+        CategoryEntity category = new CategoryEntity(request.getName(), request.getDescription());
+        return toCategoryResponse(categoryRepo.save(category));
     }
 
     @Override
-    public ResponseEntity<ProductResponseDTO> getProduct(Integer id)
-    {
-        ProductEntity product=productrepo.getReferenceById(id);
+    public CategoryResponseDTO removeCategory(Integer id) {
+        CategoryEntity category = categoryRepo.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found: " + id));
+        CategoryResponseDTO response = toCategoryResponse(category);
+        categoryRepo.delete(category);
+        return response;
+    }
 
-
-        ProductResponseDTO responseDTO=new ProductResponseDTO();
-        responseDTO.setId(product.getId());
-        responseDTO.setPrice(product.getPrice());
-        responseDTO.setName(product.getName());
-        responseDTO.setStack(product.getStack());
-        responseDTO.setInventory_Date(product.getInventoryDate());
-        responseDTO.setCategory(product.getCategory());
-        return ResponseEntity.ok(responseDTO);
+    @Override
+    public ProductResponseDTO getProduct(Integer id) {
+        return toProductResponse(findProduct(id));
     }
 
     @Override
     public List<ProductResponseDTO> getAllProduct() {
-
-        List<ProductEntity> products = productrepo.findAll();
-
-        List<ProductResponseDTO> responseList = new ArrayList<>();
-
-        for (ProductEntity product : products) {
-
-            ProductResponseDTO dto = new ProductResponseDTO();
-
-            dto.setId(product.getId());
-            dto.setName(product.getName());
-            dto.setCategory(product.getCategory());
-            dto.setPrice(product.getPrice());
-            dto.setStack(product.getStack());
-            dto.setInventory_Date(product.getInventoryDate());
-
-            responseList.add(dto);
-        }
-
-        return responseList;
+        return productRepo.findAll().stream().map(this::toProductResponse).toList();
     }
 
     @Override
     public List<CategoryResponseDTO> getAllCategory() {
+        return categoryRepo.findAll().stream().map(this::toCategoryResponse).toList();
+    }
 
-        List<CategoryEntity> list=categoryrepo.findAll();
-        List<CategoryResponseDTO> responseList=new ArrayList<>();
+    private ProductEntity findProduct(Integer id) {
+        return productRepo.findById(id)
+                .orElseThrow(() -> new ProductNotFoundexception("Product not found: " + id));
+    }
 
-        for (CategoryEntity category:list)
-        {
-            CategoryResponseDTO categoryresponse=new CategoryResponseDTO(
-                    category.getId(),
-                    category.getName(),
-                    category.getDescription()
-            );
-            responseList.add(categoryresponse);
-        }
-        return responseList;
+    private void applyProductRequest(ProductEntity product, ProductRequestDTO request, CategoryEntity category) {
+        product.setName(request.getName());
+        product.setCategory(category);
+        product.setStock(request.getStock());
+        product.setInventoryDate(request.getInventoryDate());
+        product.setPrice(request.getPrice());
+    }
+
+    private ProductResponseDTO toProductResponse(ProductEntity product) {
+        return new ProductResponseDTO(
+                product.getId(),
+                product.getName(),
+                product.getCategory().getId(),
+                product.getInventoryDate(),
+                product.getPrice(),
+                product.getStock()
+        );
+    }
+
+    private CategoryResponseDTO toCategoryResponse(CategoryEntity category) {
+        return new CategoryResponseDTO(category.getId(), category.getName(), category.getDescription());
     }
 }

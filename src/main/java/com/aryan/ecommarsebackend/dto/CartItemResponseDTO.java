@@ -1,52 +1,23 @@
 package com.aryan.ecommarsebackend.dto;
 
-import com.aryan.ecommarsebackend.entity.CartEntity;
-import com.aryan.ecommarsebackend.entity.ProductEntity;
+import java.math.BigDecimal;
 
 public class CartItemResponseDTO {
     private Integer id;
     private Integer cartId;
     private Integer productId;
-    private Double quantity;
-    private Integer price;
+    private Integer quantity;
+    private BigDecimal price;
 
-    public Integer getId() {
-        return id;
-    }
+    public Integer getId() { return id; }
+    public Integer getCartId() { return cartId; }
+    public Integer getProductId() { return productId; }
+    public Integer getQuantity() { return quantity; }
+    public BigDecimal getPrice() { return price; }
 
-    public Integer getCart() {
-        return cartId;
-    }
-
-    public Integer getProduct() {
-        return productId;
-    }
-
-    public Double getQuantity() {
-        return quantity;
-    }
-
-    public Integer getPrice() {
-        return price;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public void setCart(Integer cartId) {
-        this.cartId = cartId;
-    }
-
-    public void setProduct(Integer productId) {
-        this.productId = productId;
-    }
-
-    public void setQuantity(Double quantity) {
-        this.quantity = quantity;
-    }
-
-    public void setPrice(Integer price) {
-        this.price = price;
-    }
+    public void setId(Integer id) { this.id = id; }
+    public void setCartId(Integer cartId) { this.cartId = cartId; }
+    public void setProductId(Integer productId) { this.productId = productId; }
+    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+    public void setPrice(BigDecimal price) { this.price = price; }
 }

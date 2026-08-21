@@ -2,14 +2,10 @@ package com.aryan.ecommarsebackend.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import org.hibernate.id.IntegralDataTypeHolder;
 
 @Entity
-@Table(name = "userEntity")
+@Table(name = "users")
 public class UserEntity {
-
-    public UserEntity() {
-    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,9 +15,11 @@ public class UserEntity {
     private String name;
 
     @NotBlank(message = "userName cannot be blank")
+    @Column(unique = true, nullable = false)
     private String userName;
 
     @NotBlank(message = "password cannot be blank")
+    @Column(nullable = false)
     private String passWord;
 
     private boolean login;
@@ -29,64 +27,25 @@ public class UserEntity {
     @NotBlank(message = "role cannot be blank")
     private String role;
 
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+    private CartEntity cart;
 
-    @JoinColumn(name = "cart_id")
-    private Integer cartId;
-
-
-    public Integer getId() {
-        return id;
+    public UserEntity() {
     }
 
-    public String getName() {
-        return name;
-    }
+    public Integer getId() { return id; }
+    public String getName() { return name; }
+    public String getUserName() { return userName; }
+    public String getPassWord() { return passWord; }
+    public boolean isLogin() { return login; }
+    public String getRole() { return role; }
+    public CartEntity getCart() { return cart; }
 
-    public String getUserName() {
-        return userName;
-    }
-
-    public String getPassWord() {
-        return passWord;
-    }
-
-    public boolean isLogin() {
-        return login;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public Integer getCart() {
-        return cartId;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
-    public void setPassWord(String passWord) {
-        this.passWord = passWord;
-    }
-
-    public void setLogin(boolean login) {
-        this.login = login;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
-    public void setCart(Integer cartId) {
-        this.cartId = cartId;
-    }
+    public void setId(Integer id) { this.id = id; }
+    public void setName(String name) { this.name = name; }
+    public void setUserName(String userName) { this.userName = userName; }
+    public void setPassWord(String passWord) { this.passWord = passWord; }
+    public void setLogin(boolean login) { this.login = login; }
+    public void setRole(String role) { this.role = role; }
+    public void setCart(CartEntity cart) { this.cart = cart; }
 }
